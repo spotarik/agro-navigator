@@ -44,6 +44,8 @@ class SettingsActivity : ComponentActivity() {
         ui.mapKey.setOnClickListener { askMapKey(::saveMapKey) }
         ui.downloadMap.text = getString(R.string.download_map, OfflineMap.RADIUS_KM)
         ui.downloadMap.setOnClickListener { downloadMap() }
+        ui.update.text = getString(R.string.update_check, BuildConfig.VERSION_NAME)
+        ui.update.setOnClickListener { checkUpdate() }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -82,6 +84,25 @@ class SettingsActivity : ComponentActivity() {
             showMapKey()
         }
     }
+
+    private fun checkUpdate() {
+        ui.update.isEnabled = false
+        ui.update.setText(R.string.update_checking)
+        lifecycleScope.launch {
+            val result = Updater.check()
+            ui.update.isEnabled = true
+            ui.update.text = getString(R.string.update_check, BuildConfig.VERSION_NAME)
+            val release = result.getOrNull()
+            when {
+                result.isFailure -> toast(R.string.update_offline)
+                release == null -> toast(R.string.update_none)
+                Tracking.busy -> toast(R.string.update_busy)
+                else -> offerUpdate(release)
+            }
+        }
+    }
+
+    private fun toast(text: Int) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
     private fun showMapKey() = ui.mapKey.setText(
         if (Tracking.prefs.imageryKey == null) R.string.detailed_satellite else R.string.detailed_satellite_on

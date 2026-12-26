@@ -1,6 +1,3 @@
 <resources>
-    <!-- The drift arrows go below the satellite count, the clock and the short figures. -->
-    <dimen name="guide_top">184dp</dimen>
-    <dimen name="guide_width">216dp</dimen>
     <dimen name="guide_height">72dp</dimen>
 </resources>

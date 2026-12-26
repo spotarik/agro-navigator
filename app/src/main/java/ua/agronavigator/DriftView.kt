@@ -53,20 +53,21 @@ class DriftView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
                 else -> R.color.accent
             }
         )
-        val step = w * 0.085f
+        val step = min(w * 0.085f, h * 0.42f)
+        val middle = min(w * 0.185f, h * 0.85f)
         arrow.strokeWidth = step * 0.36f
         for (n in 1..MAX_LEVEL) {
             // The arrow nearest to the figures lights first.
-            val fromCentre = w * 0.185f + step * n
+            val fromCentre = middle + step * n
             arrow.color = if (level >= n && !toRight) lit else dim
             drawArrow(canvas, w / 2 - fromCentre, h / 2, -step * 0.55f, h * 0.27f)
             arrow.color = if (level >= n && toRight) lit else dim
             drawArrow(canvas, w / 2 + fromCentre, h / 2, step * 0.55f, h * 0.27f)
         }
         text.color = lit
-        drawFitted(canvas, distance, w * 0.40f, h * 0.42f, h * 0.52f)
+        drawFitted(canvas, distance, middle * 2, h * 0.5f, h * 0.55f)
         text.color = context.getColor(R.color.panel_text)
-        drawFitted(canvas, side, w * 0.40f, h * 0.2f, h * 0.82f)
+        drawFitted(canvas, side, middle * 2, h * 0.22f, h * 0.85f)
     }
 
     private fun drawArrow(canvas: Canvas, x: Float, y: Float, tip: Float, half: Float) {

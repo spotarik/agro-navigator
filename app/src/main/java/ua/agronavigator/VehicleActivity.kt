@@ -14,6 +14,8 @@ class VehicleActivity : ComponentActivity() {
         val ui = ActivityVehicleBinding.inflate(layoutInflater)
         setContentView(ui.root)
         ui.root.padForSystemBars()
+        OwnPictures.show(ui.combinePicture, Vehicle.COMBINE.picture)
+        OwnPictures.show(ui.tractorPicture, Vehicle.TRACTOR.picture)
         ui.combine.setOnClickListener { choose(Vehicle.COMBINE) }
         ui.tractor.setOnClickListener { choose(Vehicle.TRACTOR) }
     }

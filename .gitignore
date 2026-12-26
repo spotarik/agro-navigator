@@ -12,3 +12,8 @@ maptiler.properties
 *.keystore
 *.apk
 *.aab
+
+# The owner's own pictures; the published drawings are in res/drawable.
+app/src/main/assets/own/
+app/src/main/res/drawable-hdpi/
+docs/

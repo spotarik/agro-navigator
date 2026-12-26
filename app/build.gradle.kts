@@ -25,8 +25,8 @@ android {
         applicationId = "ua.agronavigator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8"
+        versionCode = 9
+        versionName = "0.9"
         // For the emulator: ./gradlew assembleRelease -Pemulator [-PtileHost=http://127.0.0.1:8000]
         val tileHost = project.findProperty("tileHost") as String? ?: "https://tiles.openfreemap.org"
         buildConfigField("String", "TILE_HOST", "\"$tileHost\"")
@@ -35,6 +35,9 @@ android {
         val mapTilerHost = project.findProperty("mapTilerHost") as String? ?: "https://api.maptiler.com"
         buildConfigField("String", "MAPTILER_HOST", "\"$mapTilerHost\"")
         buildConfigField("String", "MAP_KEY", "\"${mapKeyProps.getProperty("key", "")}\"")
+        val updateUrl = project.findProperty("updateUrl") as String?
+            ?: "https://api.github.com/repos/spotarik/agro-navigator/releases/latest"
+        buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
         manifestPlaceholders["cleartext"] = tileHost.startsWith("http:")
         ndk {
             abiFilters += if (project.hasProperty("emulator")) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a")
