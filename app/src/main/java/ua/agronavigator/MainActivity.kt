@@ -36,7 +36,6 @@ import ua.agronavigator.core.LatLon
 import ua.agronavigator.core.Prompt
 import ua.agronavigator.databinding.ActivityMainBinding
 import kotlin.math.abs
-import kotlin.math.round
 
 class MainActivity : ComponentActivity() {
     private lateinit var ui: ActivityMainBinding
@@ -306,18 +305,11 @@ class MainActivity : ComponentActivity() {
         guideLayer?.update(a, line, position)
         ui.guideButton.setText(if (line != null) R.string.guide_ab else if (a != null) R.string.guide_b else R.string.guide_a)
         ui.guideButton.setTextColor(getColor(if (a != null) R.color.accent else R.color.panel_text))
-        // A line left from a distant field is of no use for steering.
-        val steer = if (position != null && s.hasSignal() && abs(position.alongM) < FAR_M && abs(position.pass * line!!.widthM) < FAR_M)
-            line.steerRightM(position, s.bearing) else null
-        ui.guide.isVisible = steer != null
-        if (steer == null) return
-        val metres = formatWidth(round(abs(steer) * 10) / 10)
-        ui.guide.text = when {
-            abs(steer) < ON_LINE_M -> getString(R.string.guide_on_line)
-            steer > 0 -> getString(R.string.guide_right, metres)
-            else -> getString(R.string.guide_left, metres)
-        }
-        ui.guide.setTextColor(getColor(if (abs(steer) < ON_LINE_M) R.color.satellite_ok else R.color.accent))
+        // A line left from a distant field is of no use.
+        val drift = if (position != null && s.hasSignal() && abs(position.alongM) < FAR_M && abs(position.pass * line!!.widthM) < FAR_M)
+            line.driftRightM(position, s.bearing) else null
+        ui.guide.isVisible = drift != null
+        if (drift != null) ui.guide.show(drift)
     }
 
     private fun startWork() {
@@ -528,6 +520,5 @@ class MainActivity : ComponentActivity() {
         const val WORK_ZOOM = 17.5
         const val WALK_ZOOM = 18.0
         const val FAR_M = 5_000.0
-        const val ON_LINE_M = 0.3
     }
 }

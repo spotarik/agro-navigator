@@ -66,9 +66,9 @@
     <string name="guide_cancel_a">Прибрати точку A</string>
     <string name="guide_shift">Перенести лінію до машини</string>
     <string name="guide_remove">Прибрати лінію</string>
-    <string name="guide_left">◀ %1$s м</string>
-    <string name="guide_right">%1$s м ▶</string>
-    <string name="guide_on_line">● рівно ●</string>
+    <string name="drift_left">лівіше лінії</string>
+    <string name="drift_right">правіше лінії</string>
+    <string name="drift_none">на лінії</string>
     <string name="imagery_owner" translatable="false">© MapTiler</string>
     <string name="detailed_satellite">Детальні знімки із супутника</string>
     <string name="detailed_satellite_on">Детальні знімки із супутника: увімкнено</string>

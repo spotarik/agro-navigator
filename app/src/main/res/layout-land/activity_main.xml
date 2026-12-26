@@ -135,16 +135,13 @@
                     android:visibility="gone" />
                 </LinearLayout>
 
-                <TextView
+                <ua.agronavigator.DriftView
                     android:id="@+id/guide"
-                    style="@style/Value"
+                    android:layout_width="@dimen/guide_width"
+                    android:layout_height="@dimen/guide_height"
                     android:layout_gravity="center_horizontal"
                     android:layout_marginTop="@dimen/guide_top"
                     android:background="@drawable/chip_bg"
-                    android:minWidth="150dp"
-                    android:gravity="center"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="4dp"
                     android:visibility="gone" />
 
                 <LinearLayout

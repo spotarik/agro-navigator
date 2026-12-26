@@ -1,3 +1,4 @@
 <resources>
-    <dimen name="guide_top">0dp</dimen>
+    <dimen name="guide_width">330dp</dimen>
+    <dimen name="guide_height">96dp</dimen>
 </resources>

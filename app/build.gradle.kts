@@ -25,8 +25,8 @@ android {
         applicationId = "ua.agronavigator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7"
+        versionCode = 8
+        versionName = "0.8"
         // For the emulator: ./gradlew assembleRelease -Pemulator [-PtileHost=http://127.0.0.1:8000]
         val tileHost = project.findProperty("tileHost") as String? ?: "https://tiles.openfreemap.org"
         buildConfigField("String", "TILE_HOST", "\"$tileHost\"")

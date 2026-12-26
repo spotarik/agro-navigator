@@ -1,0 +1,4 @@
+<resources>
+    <!-- Here the clock is on the panel or far to the left. -->
+    <dimen name="guide_top">56dp</dimen>
+</resources>
