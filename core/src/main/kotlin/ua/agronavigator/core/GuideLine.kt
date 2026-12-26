@@ -1,5 +1,6 @@
 package ua.agronavigator.core
 
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -33,11 +34,11 @@ class GuideLine(val a: LatLon, val b: LatLon, val widthM: Double) {
         return Position(pass, x * dx + y * dy, right - pass * widthM)
     }
 
-    /** How far to steer to the right (negative: to the left) for a machine heading [bearing]. */
-    fun steerRightM(position: Position, bearing: Float): Double {
+    /** How far the machine has drifted to the driver's right of the pass (negative: to the left) when heading [bearing]. */
+    fun driftRightM(position: Position, bearing: Float): Double {
         val b = Math.toRadians(bearing.toDouble())
         val sameWay = sin(b) * dx + cos(b) * dy >= 0
-        return if (sameWay) -position.rightM else position.rightM
+        return if (sameWay) position.rightM else -position.rightM
     }
 
     /** The point on a pass at a distance along it. */
@@ -61,5 +62,9 @@ class GuideLine(val a: LatLon, val b: LatLon, val widthM: Double) {
         private const val METRES_PER_DEG = 111_195.08
         /** With closer points the GPS error would turn the line noticeably. */
         const val MIN_LENGTH_M = 20.0
+        private val DRIFT_STEPS_M = doubleArrayOf(0.3, 1.0, 2.0)
+
+        /** How many arrows to light for a drift: 0 on the line, up to 3 far from it. */
+        fun driftLevel(driftM: Double): Int = DRIFT_STEPS_M.count { abs(driftM) >= it }
     }
 }

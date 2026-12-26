@@ -13,6 +13,9 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Tracking.init(this)
+        OwnPictures.import(this)
+        // Kept in the settings, so an update built without a key goes on using it.
+        if (Tracking.prefs.mapKey == null && BuildConfig.MAP_KEY.isNotEmpty()) Tracking.prefs.mapKey = BuildConfig.MAP_KEY
         registerActivityLifecycleCallbacks(EveryPage)
         MapLibre.getInstance(this)
         // OpenFreeMap asks apps that save map areas to identify themselves.

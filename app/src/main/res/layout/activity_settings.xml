@@ -52,6 +52,11 @@
             android:text="@string/detailed_satellite" />
 
         <Button
+            android:id="@+id/update"
+            style="@style/BigButton"
+            android:drawableStart="@drawable/ic_download" />
+
+        <Button
             android:id="@+id/battery"
             style="@style/BigButton"
             android:drawableStart="@drawable/ic_battery"

@@ -18,11 +18,15 @@ class GuideLineTest {
         assertEquals(40.0, found.alongM, 0.01)
     }
 
-    @Test fun steersByTheDirectionOfTravel() {
+    @Test fun driftSideFollowsTheDirectionOfTravel() {
         val p = at(1.0, 40.0)
         val found = line.locate(p.lat, p.lon)
-        assertEquals(-1.0, line.steerRightM(found, 0f), 0.01)
-        assertEquals(1.0, line.steerRightM(found, 180f), 0.01)
+        assertEquals(1.0, line.driftRightM(found, 0f), 0.01)
+        assertEquals(-1.0, line.driftRightM(found, 180f), 0.01)
+    }
+
+    @Test fun lightsMoreArrowsForABiggerDrift() {
+        assertEquals(listOf(0, 0, 1, 1, 2, 2, 3), listOf(0.0, 0.29, 0.3, -0.9, 1.0, -1.9, -2.5).map(GuideLine::driftLevel))
     }
 
     @Test fun passPointsLieOnThePass() {

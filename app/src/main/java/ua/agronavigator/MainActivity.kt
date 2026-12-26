@@ -2,6 +2,7 @@ package ua.agronavigator
 
 import android.Manifest
 import android.app.AlertDialog
+import android.os.SystemClock
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
@@ -36,7 +37,6 @@ import ua.agronavigator.core.LatLon
 import ua.agronavigator.core.Prompt
 import ua.agronavigator.databinding.ActivityMainBinding
 import kotlin.math.abs
-import kotlin.math.round
 
 class MainActivity : ComponentActivity() {
     private lateinit var ui: ActivityMainBinding
@@ -54,6 +54,9 @@ class MainActivity : ComponentActivity() {
     private var nextZoom: Double? = null
     private var shownPrompt: Prompt? = null
     private var askedPermission = false
+    /** Until then the buttons at the side stay, after a touch. */
+    private var buttonsUntilMs = 0L
+    private var stillSinceMs = 0L
 
     private val pickVehicle = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     private val askPermissions =
@@ -116,6 +119,12 @@ class MainActivity : ComponentActivity() {
                 launch { Tracking.state.collect(::render) }
                 launch { Tracking.battery.collect { showBattery(it) } }
                 launch { Tracking.satellites.collect { render(Tracking.state.value) } }
+                launch {
+                    while (isActive) {
+                        Updater.checkIfDue(applicationContext)
+                        delay(UPDATE_EVERY_MS)
+                    }
+                }
                 // Notices a lost signal, when no new readings arrive.
                 while (isActive) {
                     render(Tracking.state.value)
@@ -150,6 +159,12 @@ class MainActivity : ComponentActivity() {
                 }.toTypedArray())
             }
         }
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        buttonsUntilMs = SystemClock.elapsedRealtime() + BUTTONS_MS
+        ui.sideButtons.isVisible = true
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -306,18 +321,25 @@ class MainActivity : ComponentActivity() {
         guideLayer?.update(a, line, position)
         ui.guideButton.setText(if (line != null) R.string.guide_ab else if (a != null) R.string.guide_b else R.string.guide_a)
         ui.guideButton.setTextColor(getColor(if (a != null) R.color.accent else R.color.panel_text))
-        // A line left from a distant field is of no use for steering.
-        val steer = if (position != null && s.hasSignal() && abs(position.alongM) < FAR_M && abs(position.pass * line!!.widthM) < FAR_M)
-            line.steerRightM(position, s.bearing) else null
-        ui.guide.isVisible = steer != null
-        if (steer == null) return
-        val metres = formatWidth(round(abs(steer) * 10) / 10)
-        ui.guide.text = when {
-            abs(steer) < ON_LINE_M -> getString(R.string.guide_on_line)
-            steer > 0 -> getString(R.string.guide_right, metres)
-            else -> getString(R.string.guide_left, metres)
+        // A line left from a distant field is of no use.
+        val drift = if (position != null && s.hasSignal() && abs(position.alongM) < FAR_M && abs(position.pass * line!!.widthM) < FAR_M)
+            line.driftRightM(position, s.bearing) else null
+        ui.guide.isVisible = drift != null
+        if (drift != null) ui.guide.show(drift)
+        // Driving along the line needs a clear view; a touch brings the buttons back.
+        ui.sideButtons.isVisible = drift == null || s.speedMps < DRIVING_MPS || SystemClock.elapsedRealtime() < buttonsUntilMs
+    }
+
+    /** A new version is offered when nothing is recorded and the machine has stood for a while. */
+    private fun offerNewVersion(s: TrackState) {
+        val now = SystemClock.elapsedRealtime()
+        if (Tracking.busy || s.speedMps >= DRIVING_MPS || stillSinceMs == 0L) {
+            stillSinceMs = now
+            return
         }
-        ui.guide.setTextColor(getColor(if (abs(steer) < ON_LINE_M) R.color.satellite_ok else R.color.accent))
+        val release = Updater.available.value ?: return
+        if (now - stillSinceMs < STILL_MS || release.version == Updater.postponed || !hasWindowFocus()) return
+        offerUpdate(release)
     }
 
     private fun startWork() {
@@ -420,7 +442,7 @@ class MainActivity : ComponentActivity() {
         val icon = if (Tracking.walk != null) R.drawable.walker else Tracking.prefs.vehicle?.marker ?: return
         if (icon == markerIcon) return
         markerIcon = icon
-        ui.marker.setImageResource(icon)
+        OwnPictures.show(ui.marker, icon)
     }
 
     /**
@@ -481,6 +503,7 @@ class MainActivity : ComponentActivity() {
         ui.warning.text = text
         ui.silence.isVisible = alert != null && !Tracking.alerts.silenced && Tracking.prefs.soundsOn
         showGuide(s)
+        offerNewVersion(s)
         ui.center.visibility = if (following) View.GONE else View.VISIBLE
 
         val lat = s.lat ?: return
@@ -528,6 +551,9 @@ class MainActivity : ComponentActivity() {
         const val WORK_ZOOM = 17.5
         const val WALK_ZOOM = 18.0
         const val FAR_M = 5_000.0
-        const val ON_LINE_M = 0.3
+        const val DRIVING_MPS = 0.5
+        const val BUTTONS_MS = 8_000L
+        const val STILL_MS = 5_000L
+        const val UPDATE_EVERY_MS = 3600_000L
     }
 }

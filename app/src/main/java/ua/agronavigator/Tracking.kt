@@ -78,6 +78,9 @@ object Tracking {
     /** Charge in percent and whether the charger is connected; null while recording is off. */
     val battery = MutableStateFlow<Battery?>(null)
 
+    /** Work or a walk is being recorded, also when paused. */
+    val busy get() = session != null || walk != null
+
     val alerts = AlertMonitor()
     /** The current pause is a trip to the truck, so moving during it is fine. */
     private var unloading = false
