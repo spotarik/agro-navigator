@@ -1,0 +1,3 @@
+# Copy to maptiler.properties and put your own free key from https://cloud.maptiler.com/account/keys/
+# Without it the app shows the open 10 m satellite mosaic. Never commit the real key.
+key=

@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+
+# Private: signing key and map key. APKs contain the map key.
+keystore.properties
+maptiler.properties
+*.jks
+*.keystore
+*.apk
+*.aab

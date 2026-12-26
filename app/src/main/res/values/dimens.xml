@@ -1,0 +1,4 @@
+<resources>
+    <!-- On phones the steering hint goes below the satellite count and the clock. -->
+    <dimen name="guide_top">184dp</dimen>
+</resources>
